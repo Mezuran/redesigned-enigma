@@ -8,3 +8,6 @@ def run():
 
     sys.argv = ["streamlit", "run", ui_path]
     sys.exit(stcli.main())
+
+if __name__ == "__main__":
+    run()

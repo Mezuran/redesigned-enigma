@@ -20,6 +20,7 @@ ENV/
 # Never commit database passwords or API keys
 .env
 .env.local
+.streamlit/
 
 # --- Testing & Code Quality ---
 .pytest_cache/
