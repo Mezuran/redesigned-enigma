@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "redesigned-enigma"
+version = "0.1.0"
+description = "Tugas Besar Pemrograman Basis Data. Dedicated to Galih Hermawan, S.Kom, M.T"
+authors = ["Mitho Mizuno <mithomizuno@gmail.com>"]
+license = "Apache-2.0" # Use standard SPDX identifier
+readme = "README.md"
+package-mode = false
+packages = [{include = "enigma", from = "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+pandas = "^3.0.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.0.2"
+black = "^26.1.0"
+
+[project.scripts]
+enigma = "enigma.main:run"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
