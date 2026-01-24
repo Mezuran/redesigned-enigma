@@ -19,6 +19,11 @@ black = "^26.1.0"
 [tool.poetry.scripts]
 enigma = "enigma.main:run"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "-v"
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
