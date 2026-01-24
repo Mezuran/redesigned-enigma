@@ -5,7 +5,6 @@ description = "Tugas Besar Pemrograman Basis Data. Dedicated to Galih Hermawan, 
 authors = ["Mitho Mizuno <mithomizuno@gmail.com>"]
 license = "Apache-2.0" # Use standard SPDX identifier
 readme = "README.md"
-package-mode = false
 packages = [{include = "enigma", from = "src"}]
 
 [tool.poetry.dependencies]
