@@ -1,31 +1,55 @@
 import os
 import time
-
+import tempfile
 import streamlit as st
 import pandas as pd
-
 from sqlalchemy.orm.session import Session
 from sqlalchemy import text
 from typing import Text
 
-current_dir = os.getcwd()
-cert_path = os.path.join(current_dir, ".streamlit", "cert.pem")
+st.set_page_config(layout='wide')
 
-if not os.path.exists(cert_path):
-    st.error(f"File sertifikat tidak ditemukan di: {cert_path}")
-    st.stop()
+@st.cache_resource
+def get_ssl_cert_path():
+    if "tidb" in st.secrets and "ssl_cert" in st.secrets["tidb"]:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".pem", mode="w") as temp_cert:
+            temp_cert.write(st.secrets["tidb"]["ssl_cert"])
+            return temp_cert.name
+    return None
 
-connect_args = {
-    "ssl": { "ca": cert_path }
-}
+try:
+    ca_cert_path = get_ssl_cert_path()
+    
+    if not ca_cert_path:
+        st.error("Sertifikat SSL tidak ditemukan di secrets.toml!")
+        st.stop()
 
-conn = st.connection(
-    "mysql",
-    type="sql",
-    connect_args=connect_args
-)
+    db_config = st.secrets["tidb"]
+    
+    conn_str = (
+        f"mysql+pymysql://{db_config['user']}:{db_config['password']}@"
+        f"{db_config['host']}:{db_config['port']}/{db_config['database']}"
+    )
+
+    conn = st.connection(
+        "tidb_db",
+        type="sql",
+        url=conn_str,
+        connect_args={
+            "ssl": {
+                "ca": ca_cert_path,
+                "check_hostname": False
+            }
+        }
+    )
+except Exception as e:
+    st.error(f"Terjadi kesalahan konfigurasi database: {e}")
 
 def execute_sql_file(filename: Text, session: Session, delimiter=';'):
+    if not os.path.exists(filename):
+        st.warning(f"File SQL tidak ditemukan: {filename}")
+        return
+
     with open(filename, 'r') as f:
         content = f.read()
 
@@ -44,20 +68,22 @@ def execute_sql_file(filename: Text, session: Session, delimiter=';'):
         if final_command:
             try:
                 session.execute(text(final_command))
-                print(f"Berhasil: {final_command[:50]}...")
             except Exception as e:
-                print(f"Gagal: {e}")
+                print(f"Gagal eksekusi query: {final_command[:30]}... Error: {e}")
                 
     session.commit()
 
 @st.cache_resource
 def init_db():
-    with conn.session as s:
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        
-        for filename in ['init', 'view']:
-            file_path = os.path.join(base_dir, 'sql', f'{filename}.sql')
-            execute_sql_file(file_path, s, delimiter=';')
+    try:
+        with conn.session as s:
+            base_dir = os.path.dirname(os.path.abspath(__file__))
+            
+            for filename in ['init', 'view']:
+                file_path = os.path.join(base_dir, 'sql', f'{filename}.sql')
+                execute_sql_file(file_path, s, delimiter=';')
+    except Exception as e:
+        st.error(f"Gagal inisialisasi DB: {e}")
 
 def run_query(query_text, params: dict = None) -> list[bool, Text]:
     try:
@@ -71,16 +97,12 @@ def run_query(query_text, params: dict = None) -> list[bool, Text]:
 @st.cache_resource
 def get_data(query_text: Text, params: dict = None) -> pd.DataFrame:
     try:
-        with conn.session as s:
-            df = conn.query(query_text, params=params, ttl=0)
-            return df
+        df = conn.query(query_text, params=params, ttl=0)
+        return df
     except Exception as e:
         st.error(f"Gagal mengambil data: {e}")
         return pd.DataFrame()
 
-st.set_page_config(layout='wide')
-
-# Inisialisasi Data
 init_db()
 
 @st.dialog("Tambah Barang Baru")
@@ -89,13 +111,21 @@ def show_tambah_barang_form():
         nama_barang = st.text_input("Nama Barang", placeholder="Cth: Energen", icon=':material/box:')
         st.number_input("Harga Satuan", min_value=0.01, icon=':material/attach_money:')
 
-        supplier = get_data('SELECT nama_supplier FROM supplier')
+        try:
+            supplier_df = get_data('SELECT nama_supplier FROM supplier')
+            if not supplier_df.empty:
+                supplier = supplier_df['nama_supplier'].tolist()
+            else:
+                supplier = []
+        except:
+            supplier = []
+            
         nama_supplier = st.selectbox('Supplier', supplier)
 
         submitted = st.form_submit_button("Tambah")
         if submitted:
-            if nama_supplier is None:
-                st.error('Supplier tidak boleh kosong')
+            if not nama_supplier:
+                st.error('Supplier tidak boleh kosong (Pastikan data supplier sudah ada)')
                 return
             
             if len(nama_barang) <= 0:
@@ -127,13 +157,14 @@ def database_page():
         with third_col:
             hapus_barang = st.button('Hapus Barang', icon=':material/remove:', width='stretch')
 
-        st.dataframe(get_data('SELECT * FROM barang'))
+        df_barang = get_data('SELECT * FROM barang')
+        st.dataframe(df_barang)
 
     with second_tab:
-        ...
+        st.write("Fitur Customer belum tersedia")
 
     with third_tab:
-        ...
+        st.write("Fitur Supplier belum tersedia")
 
 pages = {
     "Pages": [
