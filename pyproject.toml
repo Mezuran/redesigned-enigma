@@ -12,13 +12,14 @@ python = "^3.12"
 pandas = "^2.2"
 streamlit = "^1.53.1"
 pymysql = "^1.1.2"
+sqlalchemy = "^2.0.46"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.2"
 black = "^26.1.0"
 
 [tool.poetry.scripts]
-enigma = "enigma.main:run"
+enigma = "enigma.index:run"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
