@@ -158,7 +158,7 @@ def database_page():
 
     first_tab, second_tab, third_tab = st.tabs(['Barang', 'Customer', 'Supplier'])
     with first_tab:
-        _, first_col, second_col, third_col = st.columns([8.2, 1, 1, 1], gap='small', vertical_alignment='center')
+        _, first_col, second_col, third_col = st.columns([8, 1, 1, 1], gap='small', vertical_alignment='center')
         with first_col:
             if st.button('Tambah Barang', icon=':material/add:', width='stretch'):
                 show_tambah_barang_form()
