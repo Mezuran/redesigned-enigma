@@ -77,10 +77,20 @@ def execute_sql_file(filename: Text, session: Session, delimiter=';'):
 def init_db():
     try:
         with conn.session as s:
-            base_dir = os.path.dirname(os.path.abspath(__file__))
+            current_dir = os.path.dirname(os.path.abspath(__file__))
+            path_local = os.path.join(current_dir, 'sql')
+            path_root = os.path.abspath(os.path.join(current_dir, "..", "..", "sql"))
+
+            if os.path.exists(path_local):
+                sql_dir = path_local
+            elif os.path.exists(path_root):
+                sql_dir = path_root
+            else:
+                st.error(f"CRITICAL: Folder 'sql' tidak ditemukan di {path_local} maupun {path_root}")
+                return
             
             for filename in ['init', 'view']:
-                file_path = os.path.join(base_dir, 'sql', f'{filename}.sql')
+                file_path = os.path.join(sql_dir, f'{filename}.sql')
                 execute_sql_file(file_path, s, delimiter=';')
     except Exception as e:
         st.error(f"Gagal inisialisasi DB: {e}")
