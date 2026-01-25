@@ -51,5 +51,4 @@ Desktop.ini
 *.sqlite3
 *.db
 # Ignore database dumps/exports to avoid bloating the repo
-*.sql
 *.dump
