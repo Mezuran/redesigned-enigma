@@ -40,7 +40,12 @@ try:
                 "ca": ca_cert_path,
                 "check_hostname": False
             }
-        }
+        },
+
+        pool_size=20,
+        max_overflow=40,
+        pool_recycle=3600,
+        pool_pre_ping=True
     )
 except Exception as e:
     st.error(f"Terjadi kesalahan konfigurasi database: {e}")
