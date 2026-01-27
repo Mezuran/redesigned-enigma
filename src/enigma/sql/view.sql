@@ -2,6 +2,7 @@ CREATE OR REPLACE VIEW view_stok_barang AS
 SELECT 
     b.id_barang,
     b.nama_barang,
+    b.harga_satuan,
     COALESCE((SELECT SUM(jumlah) FROM barang_masuk WHERE id_barang = b.id_barang), 0) AS total_masuk,
     COALESCE((SELECT SUM(jumlah) FROM barang_keluar WHERE id_barang = b.id_barang), 0) AS total_keluar,
     (
