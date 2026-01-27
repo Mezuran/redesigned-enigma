@@ -104,7 +104,6 @@ def run_query(query_text, params: dict = None) -> list[bool, Text]:
     except Exception as e:
         return False, str(e)
 
-@st.cache_resource
 def get_data(query_text: Text, params: dict = None) -> pd.DataFrame:
     try:
         df = conn.query(query_text, params=params, ttl=0)
@@ -112,3 +111,10 @@ def get_data(query_text: Text, params: dict = None) -> pd.DataFrame:
     except Exception as e:
         st.error(f"Gagal mengambil data: {e}")
         return pd.DataFrame()
+    
+def save_data(df: pd.DataFrame, table_name: Text, if_exists='replace'):
+    try:
+        df.to_sql(table_name, con=conn.engine, if_exists=if_exists, index=False)
+        return True, "Berhasil disimpan"
+    except Exception as e:
+        return False, str(e)

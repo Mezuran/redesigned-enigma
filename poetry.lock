@@ -1509,6 +1509,21 @@ sql = ["SQLAlchemy (>=2.0.0)"]
 starlette = ["anyio (>=4.0.0)", "itsdangerous (>=2.1.2)", "python-multipart (>=0.0.10)", "starlette (>=0.40.0)", "uvicorn (>=0.30.0)", "websockets (>=12.0.0)"]
 
 [[package]]
+name = "streamlit-custom-notification-box"
+version = "0.1.2"
+description = ""
+optional = false
+python-versions = ">=3.6"
+groups = ["main"]
+files = [
+    {file = "streamlit-custom-notification-box-0.1.2.tar.gz", hash = "sha256:7055640647f53aad1d649807b58c5e69c4354a14e9aec97c44f27705de088ae0"},
+    {file = "streamlit_custom_notification_box-0.1.2-py3-none-any.whl", hash = "sha256:9b44ab555588e9825d5c16e6cc1cb17e6e58453f2388d348c8420a1b0afb0cd2"},
+]
+
+[package.dependencies]
+streamlit = ">=0.63"
+
+[[package]]
 name = "tenacity"
 version = "9.1.2"
 description = "Retry code until it succeeds"
@@ -1647,4 +1662,4 @@ watchmedo = ["PyYAML (>=3.10)"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.12"
-content-hash = "740495bbbda5e3a2cc5a27fca27f72cba17c2d1a9cadd6b6eaf1ce3558b5c47e"
+content-hash = "77a52124284f62c26f8a1d041f10a35bd7e93c25665bcd4ef99aea1072c3b6e9"
